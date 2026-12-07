@@ -1,0 +1,7 @@
+{
+  "masterVersion": "2026-12-01",
+  "masterPath": "data/master.bin",
+  "deltas": [
+    "data/delta_2026-12.bin"
+  ]
+}
