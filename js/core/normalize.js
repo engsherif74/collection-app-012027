@@ -4,6 +4,8 @@ export const toAsciiDigits = (v = '') =>
     .replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632))
     .replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 1776));
 
+export const latin = toAsciiDigits;
+
 export const pad2 = (v = '00') => {
   const digits = toAsciiDigits(v).replace(/\D+/g, '');
   if (!digits) return '00';
