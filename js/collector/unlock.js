@@ -1,12 +1,31 @@
-import {deriveKey, unwrapMaster} from '../core/crypto.js';
-import {put} from '../core/db.js';
-import {latin} from '../core/normalize.js';
+import { deriveKey, unwrapMaster } from '../core/crypto.js';
+import { put } from '../core/db.js';
+import { latin } from '../core/normalize.js';
 
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 
 export const getBin = async p => {
-  const r = await fetch(p, {cache: 'no-store'});
-  if (!r.ok) throw new Error('الملف ' + decodeURIComponent(p) + ' غير موجود في مكانه (رمز ' + r.status + '). تأكد من رفعه ومن أن الإنترنت يعمل');
+  const url = new URL(p, location.href).href;
+  let r;
+  try {
+    r = await fetch(url, { cache: 'no-store' });
+  } catch (err) {
+    throw new Error(
+      'تعذر الاتصال بالملف (' +
+      url +
+      ') — تأكد من وجود الملف ورفع مجلد data والاتصال بالإنترنت: ' +
+      err.message
+    );
+  }
+  if (!r.ok) {
+    throw new Error(
+      'الملف ' +
+      decodeURIComponent(p) +
+      ' غير موجود في مكانه (رمز ' +
+      r.status +
+      '). تأكد من رفعه ومن أن الإنترنت يعمل'
+    );
+  }
   return new Uint8Array(await r.arrayBuffer());
 };
 
@@ -15,11 +34,11 @@ export async function login(no, pw) {
   pw = String(pw).trim();
 
   const keys = JSON.parse(new TextDecoder().decode(await getBin('data/keys.bin')));
-  const env = keys.envelopes[no];
+  const env = keys.envelopes?.[no];
 
   if (!env) {
     // إذا لم يُعثر على الرقم، نطبع المفاتيح المتاحة للمساعدة
-    const available = Object.keys(keys.envelopes);
+    const available = Object.keys(keys.envelopes || {});
     console.error('الرقم المُدخل:', JSON.stringify(no), '| المفاتيح المتاحة:', available);
     throw new Error('رقم الأداء غير مسجل. المسجل: ' + available.slice(0, 5).join('، '));
   }
@@ -37,7 +56,7 @@ export async function login(no, pw) {
     throw new Error('كلمة السر غير صحيحة');
   }
 
-  const a = {name: userName, no, userKey, master};
+  const a = { name: userName, no, userKey, master };
   await put('meta', 'auth', a);
   return a;
 }
