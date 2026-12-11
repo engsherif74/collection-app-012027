@@ -113,8 +113,8 @@ export async function renderDetails(el, goHome){
       routesHtml += `<div class="route-sec">
         <div class="route-title">القطاع ${s}</div>`;
       rs.forEach(r=>{
-        routesHtml += `<div class="route-row"><span class="route-lbl">من</span><span>بلوك ${r.from[0]} · عمارة ${r.from[1]} · شقة ${r.from[2]}</span></div>
-        <div class="route-row"><span class="route-lbl">إلى</span><span>بلوك ${r.to[0]} · عمارة ${r.to[1]} · شقة ${r.to[2]}</span></div>`;
+        routesHtml += `<div class="route-row"><span class="route-lbl"> من </span><span>بلوك ${r.from[0]} · عمارة ${r.from[1]} · شقة ${r.from[2]}</span></div>
+        <div class="route-row"><span class="route-lbl"> إلى </span><span> بلوك ${r.to[0]} · عمارة ${r.to[1]} · شقة ${r.to[2]}</span></div>`;
       });
       routesHtml += `<div class="route-bal"><span>رصيد القطاع</span><b>${money(Math.max(0, debt - iss))} ج</b></div></div>`;
     });
