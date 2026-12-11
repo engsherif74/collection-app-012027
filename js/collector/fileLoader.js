@@ -18,6 +18,17 @@ function resolveCode16(row, fallback = {}) {
   return buildCode16({...fallback, ...(row || {})});
 }
 
+async function fetchJsonSafe(path) {
+  try {
+    const url = new URL(path, location.href).href;
+    const r = await fetch(url, {cache: 'no-store'});
+    if (!r.ok) return null;
+    return await r.json();
+  } catch {
+    return null;
+  }
+}
+
 export async function syncMaster(a, say = () => {}, masterPath = 'data/master.bin') {
   say('تحميل الملف الثابت للعملاء…');
   const masterObj = await unpack(await getBin(masterPath), a.master);
@@ -54,10 +65,7 @@ export async function syncMaster(a, say = () => {}, masterPath = 'data/master.bi
 }
 
 export async function fetchNew(a, say = () => {}) {
-  let ver = null;
-  try {
-    ver = await (await fetch('version.json', {cache: 'no-store'})).json();
-  } catch {}
+  const ver = await fetchJsonSafe('version.json');
 
   let routes = [], buttons = [];
   try {
@@ -204,9 +212,10 @@ export async function commit(n) {
   if (n.ver) {
     await put('meta', 'ver', n.ver);
   } else {
-    try {
-      await put('meta', 'ver', await (await fetch('version.json', {cache: 'no-store'})).json());
-    } catch {}
+    const latestVer = await fetchJsonSafe('version.json');
+    if (latestVer) {
+      await put('meta', 'ver', latestVer);
+    }
   }
 }
 
