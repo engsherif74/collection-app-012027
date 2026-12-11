@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل عملاء المحصّل — الأسماء والمواقع</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#0c2233;--paper:#eef3f6;--card:#ffffff;--line:#d3dde4;--mute:#5b6f7d;
+  --flame:#0a6fb0;--flame-h:#08568a;--ember:#f2a516;--ok:#14805f;--warn:#b45309;--r:14px
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#e7eff5;--paper:#0a1722;--card:#112636;--line:#223a4c;--mute:#8da4b4;
+    --flame:#4fb0ee;--flame-h:#2b95db;--ember:#f5b53a;--ok:#3cc596;--warn:#fbbf24
+  }
+}
+*{box-sizing:border-box;margin:0}
+html{direction:rtl;font-size:15px}
+body{
+  font-family:'Segoe UI','Noto Sans Arabic',Tahoma,Arial,sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.65;min-height:100vh;
+}
+button,input,select{font:inherit;color:inherit}
+
+.top{
+  background:#0c2233;color:#e7eff5;padding:1rem 1rem 1.4rem;
+  border-bottom:5px solid var(--ember);
+}
+.top-in{max-width:920px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+.top h1{font-size:1.25rem;line-height:1.25}
+.top p{font-size:.84rem;color:#9db6c8}
+.badge{
+  background:#183a52;color:#bfe0f5;padding:.28rem .75rem;
+  border-radius:999px;font-size:.8rem;font-weight:700;
+}
+
+main{max-width:920px;margin:-.75rem auto 2.5rem;padding:0 1rem;display:grid;gap:.9rem}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:1rem 1.1rem;box-shadow:0 2px 8px rgba(0,0,0,.03);
+}
+.btn{
+  border:0;border-radius:11px;padding:.65rem 1rem;font-weight:700;
+  background:var(--flame);color:#fff;cursor:pointer;min-height:42px;
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+}
+.btn:hover{background:var(--flame-h)}
+.btn.ghost{background:transparent;color:var(--flame);border:2px solid var(--flame)}
+.btn.sm{padding:.42rem .75rem;min-height:36px;font-size:.83rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:.6rem;margin-top:.6rem}
+.field{display:grid;gap:.25rem}
+.field span{font-size:.82rem;color:var(--mute);font-weight:600}
+.field input,.field select{
+  border:2px solid var(--line);background:var(--paper);border-radius:10px;
+  padding:.55rem .75rem;min-height:42px;width:100%;
+}
+.field input:focus,.field select:focus{border-color:var(--flame);outline:none}
+
+.actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center;margin-top:.65rem}
+.mute{color:var(--mute);font-size:.85rem}
+.status{margin-top:.6rem;font-size:.88rem;padding:.55rem .8rem;border-radius:10px;background:var(--paper);border-inline-start:4px solid var(--flame)}
+.status.ok{border-color:var(--ok)}
+.status.err{border-color:#c23b3b}
+
+/* قائمة العملاء المتتالية تحت بعضها */
+.client-list{display:grid;gap:.55rem;margin-top:.7rem}
+.client-item{
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:.75rem .95rem;display:flex;align-items:center;justify-content:space-between;
+  gap:.75rem;flex-wrap:wrap;border-inline-start:5px solid var(--flame);
+}
+.client-item.unknown{border-inline-start-color:var(--ember);background:rgba(242,165,22,.05)}
+.client-main{display:grid;gap:.22rem}
+.client-name{font-size:1rem;font-weight:800;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.tag-unk{
+  background:rgba(242,165,22,.18);color:var(--warn);border:1px solid var(--ember);
+  padding:.1rem .5rem;border-radius:999px;font-size:.75rem;font-weight:700;
+}
+.tag-known{
+  background:rgba(20,128,95,.14);color:var(--ok);
+  padding:.1rem .5rem;border-radius:999px;font-size:.75rem;font-weight:700;
+}
+.loc-line{
+  font-size:.9rem;font-weight:700;color:var(--flame);
+  display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;
+}
+.loc-pill{
+  background:var(--paper);border:1px solid var(--line);color:var(--ink);
+  padding:.15rem .55rem;border-radius:8px;font-size:.83rem;font-weight:700;
+}
+.mono{font-family:Consolas,monospace;direction:ltr;unicode-bidi:embed;font-size:.8rem;color:var(--mute)}
+.client-side{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+.val-box{text-align:left;font-size:.84rem;color:var(--mute)}
+.val-box strong{color:var(--ink);font-size:.92rem}
+
+@media print{
+  .no-print{display:none!important}
+  body{background:#fff;color:#000}
+  .card,.client-item{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div>
+      <h1>دليل عملاء المحصّل — الأسماء والمواقع</h1>
+      <p>عرض تسلسلي للملف بالكامل (اسم العميل + قطاع / بلوك / عمارة / شقة) لتحديد العملاء غير المعروفين بموقعهم</p>
+    </div>
+    <span class="badge" id="sumBadge">0 عميل</span>
+  </div>
+</header>
+
+<main>
+  <!-- قسم فتح الملف أو فك التشفير -->
+  <section class="card no-print">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap">
+      <strong>1. فتح ملف المحصّل (ملف مشفر .bin أو ملف Excel/CSV/JSON)</strong>
+      <div class="actions" style="margin:0">
+        <button type="button" class="btn sm" onclick="binIn.click()">فتح ملف مشفر (.bin)</button>
+        <button type="button" class="btn ghost sm" onclick="xlsIn.click()">فتح Excel / CSV / JSON</button>
+        <button type="button" class="btn ghost sm" id="btnPrint">طباعة / حفظ PDF</button>
+      </div>
+    </div>
+    <input type="file" id="binIn" accept=".bin" hidden>
+    <input type="file" id="xlsIn" accept=".xlsx,.xls,.csv,.json" hidden>
+
+    <div class="grid" id="authBox">
+      <label class="field">
+        <span>رقم أداء المحصّل</span>
+        <input id="colNo" inputmode="numeric" placeholder="مثال: 101">
+      </label>
+      <label class="field">
+        <span>كلمة السر</span>
+        <input id="colPw" type="password" placeholder="أدخل كلمة سر المحصّل">
+      </label>
+      <label class="field">
+        <span>ملف المفاتيح keys.bin (اختياري إذا كان مرفوعاً)</span>
+        <input id="keysFile" type="file" accept=".bin,.json">
+      </label>
+    </div>
+
+    <div class="status" id="statusMsg">اختر ملف المحصّل (<code>route_*.bin</code> أو <code>full.bin</code> أو Excel/CSV) لعرض الأسماء والمواقع تحت بعضها.</div>
+  </section>
+
+  <!-- فلاتر البحث والترتيب -->
+  <section class="card no-print">
+    <div class="grid">
+      <label class="field">
+        <span>بحث (اسم / قطاع / بلوك / عمارة / شقة / كود)</span>
+        <input id="q" placeholder="اكتب للبحث الفوري…">
+      </label>
+      <label class="field">
+        <span>حالة الاسم</span>
+        <select id="fKnown">
+          <option value="all">الكل</option>
+          <option value="unknown">غير معروف / ناقص الاسم فقط (للتعرّف عليه من جيرانه)</option>
+          <option value="known">معروف الاسم فقط</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>القطاع</span>
+        <select id="fSec"><option value="all">كل القطاعات</option></select>
+      </label>
+      <label class="field">
+        <span>البلوك</span>
+        <select id="fBlk"><option value="all">كل البلوكات</option></select>
+      </label>
+      <label class="field">
+        <span>ترتيب الموقع</span>
+        <select id="sortBy">
+          <option value="loc">قطاع ← بلوك ← عمارة ← شقة</option>
+          <option value="name">أبجدي حسب الاسم</option>
+          <option value="valDesc">الأعلى قيمة أولاً</option>
+        </select>
+      </label>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn ghost sm" id="btnReset">إعادة ضبط الفلاتر</button>
+      <button type="button" class="btn ghost sm" id="btnExportCsv">تصدير القائمة المعروضة (CSV)</button>
+      <span class="mute" id="filterStats"></span>
+    </div>
+  </section>
+
+  <!-- القائمة المتتالية تحت بعضها -->
+  <section class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap">
+      <strong>قائمة العملاء (اسم العميل + قطاع / بلوك / عمارة / شقة)</strong>
+      <span class="mute">يمكنك تسجيل ملاحظة أو اسم مؤقت لأي عميل غير معروف أثناء المراجعة</span>
+    </div>
+    <div class="client-list" id="list"></div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const CFG = { schema: 1, iter: 210000, salt: 'collect-app-v1' };
+  const enc = new TextEncoder(), dec = new TextDecoder(), AES = { name: 'AES-GCM', length: 256 };
+  const IN = '٠١٢٣٤٥٦٧٨٩', PR = '۰۱۲۳۴۵۶۷۸۹';
+  const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => IN.indexOf(d)).replace(/[۰-۹]/g, d => PR.indexOf(d));
+  const clean = s => String(s ?? '').normalize('NFKC').replace(/^'+/, '').replace(/[\u202A-\u202E\u200E\u200F\uFEFF\u00A0\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const pad2 = v => {
+    const d = latin(clean(v)).replace(/\D+/g, '');
+    if (!d) return '00';
+    return d.length >= 2 ? d.slice(-2) : d.padStart(2, '0');
+  };
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+  async function gunzip(bytes) {
+    if (typeof DecompressionStream !== 'undefined') {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+    return bytes;
+  }
+  async function deriveKey(password, no, role = 'collector') {
+    const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: enc.encode(`${CFG.salt}|${role}|${no}`), iterations: CFG.iter, hash: 'SHA-256' },
+      base, AES, false, ['encrypt', 'decrypt']
+    );
+  }
+  async function unseal(key, data) {
+    if (data[0] !== CFG.schema) throw new Error('إصدار ملف غير مدعوم');
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.slice(1, 13) }, key, data.slice(13)));
+  }
+  async function unwrapMaster(wrappedBytes, userKey) {
+    const raw = await unseal(userKey, wrappedBytes);
+    return crypto.subtle.importKey('raw', raw, AES, false, ['decrypt']);
+  }
+  const unpack = async (bytes, key) => JSON.parse(dec.decode(await gunzip(await unseal(key, bytes))));
+
+  const $ = id => document.getElementById(id);
+  const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+  const sv = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+  let rows = [];
+  let notes = ls('collector_guide_notes', {});
+
+  const isUnknownName = name => {
+    const t = clean(name);
+    if (!t) return true;
+    return /^(غير معروف|مجهول|بدون اسم|عميل جديد|غير مسجل|\?+|-+)$/i.test(t);
+  };
+
+  function setStatus(msg, type = '') {
+    const el = $('statusMsg');
+    el.className = 'status ' + type;
+    el.innerHTML = msg;
+  }
+
+  function extractFromTreePayload(obj) {
+    const out = [];
+    const catsObj = obj.categories || {};
+    for (const catId of Object.keys(catsObj)) {
+      const catBlock = catsObj[catId] || {};
+      const namesMap = catBlock.names || {};
+      const sectors = catBlock.sectors || {};
+      for (const s of Object.keys(sectors)) {
+        const s2 = pad2(s);
+        for (const b of Object.keys(sectors[s] || {})) {
+          const b2 = pad2(b);
+          for (const d of Object.keys(sectors[s][b] || {})) {
+            const d2 = pad2(d);
+            for (const a of Object.keys(sectors[s][b][d] || {})) {
+              const a2 = pad2(a);
+              const cell = sectors[s][b][d][a];
+              const cnt = Array.isArray(cell) ? (+cell[0] || 0) : (+cell?.count || 0);
+              const val = Array.isArray(cell) ? (+cell[1] || 0) : (+cell?.value || 0);
+              const matchedKey = Object.keys(namesMap).find(k => k.slice(6, 14) === (s2 + b2 + d2 + a2));
+              const code16 = matchedKey || (`2006${pad2(catId)}${s2}${b2}${d2}${a2}00`);
+              out.push({
+                code16,
+                cat: catId,
+                name: clean(namesMap[matchedKey] || namesMap[code16] || ''),
+                sector: s2, blk: b2, bld: d2, apt: a2,
+                count: cnt, value: val
+              });
+            }
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function normalizeList(rawArr) {
+    return (rawArr || []).map((r, idx) => {
+      const digits = latin(clean(r['المعرّف الفريد'] || r.code16 || r.code || '')).replace(/\D+/g, '');
+      const c16 = digits ? (digits.length > 16 ? digits.slice(-16) : digits.padStart(16, '0')) : '';
+      const sector = pad2(r.sector ?? r['قطاع'] ?? (c16.length === 16 ? c16.slice(6, 8) : '00'));
+      const blk = pad2(r.blk ?? r.block ?? r['بلوك'] ?? (c16.length === 16 ? c16.slice(8, 10) : '00'));
+      const bld = pad2(r.bld ?? r.building ?? r['عمارة'] ?? (c16.length === 16 ? c16.slice(10, 12) : '00'));
+      const apt = pad2(r.apt ?? r.flat ?? r['شقة'] ?? (c16.length === 16 ? c16.slice(12, 14) : '00'));
+      const name = clean(r.name ?? r['اسم العميل'] ?? r['الاسم'] ?? '');
+      const count = +latin(r.count ?? r['العدد'] ?? 0) || 0;
+      const value = +latin(r.value ?? r['القيمة'] ?? 0) || 0;
+      return {
+        id: c16 || `${sector}-${blk}-${bld}-${apt}-${idx}`,
+        code16: c16,
+        name,
+        sector, blk, bld, apt,
+        count, value
+      };
+    }).filter(item => !(item.sector === '00' && item.blk === '00' && item.bld === '00' && item.apt === '00' && !item.name && !item.value));
+  }
+
+  function populateFilters() {
+    const secs = [...new Set(rows.map(r => r.sector))].sort();
+    const blks = [...new Set(rows.map(r => r.blk))].sort();
+    $('fSec').innerHTML = '<option value="all">كل القطاعات</option>' + secs.map(s => `<option value="${s}">قطاع ${s}</option>`).join('');
+    $('fBlk').innerHTML = '<option value="all">كل البلوكات</option>' + blks.map(b => `<option value="${b}">بلوك ${b}</option>`).join('');
+  }
+
+  function renderList() {
+    const q = clean(latin($('q').value)).toLowerCase();
+    const knownMode = $('fKnown').value;
+    const fSec = $('fSec').value;
+    const fBlk = $('fBlk').value;
+    const sortBy = $('sortBy').value;
+
+    let filtered = rows.filter(r => {
+      const unk = isUnknownName(r.name);
+      if (knownMode === 'unknown' && !unk) return false;
+      if (knownMode === 'known' && unk) return false;
+      if (fSec !== 'all' && r.sector !== fSec) return false;
+      if (fBlk !== 'all' && r.blk !== fBlk) return false;
+      if (!q) return true;
+      const hay = `${r.name} ${notes[r.id] || ''} قطاع ${r.sector} بلوك ${r.blk} عمارة ${r.bld} شقة ${r.apt} ${r.sector}-${r.blk}-${r.bld}-${r.apt} ${r.code16}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (sortBy === 'loc') {
+      filtered.sort((a, b) =>
+        a.sector.localeCompare(b.sector) ||
+        a.blk.localeCompare(b.blk) ||
+        a.bld.localeCompare(b.bld) ||
+        a.apt.localeCompare(b.apt)
+      );
+    } else if (sortBy === 'name') {
+      filtered.sort((a, b) => (a.name || 'ي').localeCompare(b.name || 'ي', 'ar'));
+    } else if (sortBy === 'valDesc') {
+      filtered.sort((a, b) => b.value - a.value);
+    }
+
+    const unkCount = rows.filter(r => isUnknownName(r.name)).length;
+    $('sumBadge').textContent = `${rows.length} عميل (غير معروف: ${unkCount})`;
+    $('filterStats').textContent = `المعروض الآن: ${filtered.length} من أصل ${rows.length}`;
+
+    if (!filtered.length) {
+      $('list').innerHTML = '<p class="mute" style="padding:.75rem 0">لا توجد سجلات مطابقة للعرض.</p>';
+      return;
+    }
+
+    $('list').innerHTML = filtered.map((r, i) => {
+      const unk = isUnknownName(r.name);
+      const displayName = r.name || 'اسم غير مسجل في الملف';
+      const noteVal = notes[r.id] || '';
+      return `
+        <div class="client-item ${unk ? 'unknown' : ''}">
+          <div class="client-main">
+            <div class="client-name">
+              <span class="mute">#${i + 1}</span>
+              <span>${displayName}</span>
+              <span class="${unk ? 'tag-unk' : 'tag-known'}">${unk ? 'بحاجة لتحديد من الموقع' : 'معروف'}</span>
+            </div>
+            <div class="loc-line">
+              <span class="loc-pill">قطاع: ${r.sector}</span>
+              <span class="loc-pill">بلوك: ${r.blk}</span>
+              <span class="loc-pill">عمارة: ${r.bld}</span>
+              <span class="loc-pill">شقة: ${r.apt}</span>
+              ${r.code16 ? `<span class="mono">${r.code16}</span>` : ''}
+            </div>
+          </div>
+          <div class="client-side no-print">
+            <div class="val-box">
+              <div>القيمة: <strong>${r.value}</strong> · العدد: <strong>${r.count}</strong></div>
+            </div>
+            <input type="text" data-note-id="${r.id}" value="${noteVal.replace(/"/g, '&quot;')}" placeholder="ملاحظة / اسم متوقع من الجيران…" style="border:1.5px solid var(--line);background:var(--paper);border-radius:9px;padding:.35rem .6rem;min-height:36px;width:210px">
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    $('list').querySelectorAll('[data-note-id]').forEach(inp => {
+      inp.oninput = () => {
+        const key = inp.dataset.noteId;
+        const v = inp.value.trim();
+        if (v) notes[key] = v;
+        else delete notes[key];
+        sv('collector_guide_notes', notes);
+      };
+    });
+  }
+
+  $('binIn').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const no = latin($('colNo').value.trim());
+    const pw = $('colPw').value.trim();
+    if (!no || !pw) {
+      e.target.value = '';
+      return setStatus('أدخل رقم أداء المحصّل وكلمة السر أولاً لفك تشفير ملف <code>.bin</code>.', 'err');
+    }
+    try {
+      setStatus('جارٍ فك التشفير وقراءة بيانات المحصّل…');
+      const userKey = await deriveKey(pw, no);
+      const bytes = new Uint8Array(await f.arrayBuffer());
+      let payload = null;
+
+      // محاولة فك مباشر بمفتاح المحصّل أولاً، ثم عبر keys.bin أو localStorage
+      try {
+        payload = await unpack(bytes, userKey);
+      } catch {
+        let masterKey = null;
+        const kFile = $('keysFile').files[0];
+        if (kFile) {
+          const kObj = JSON.parse(await kFile.text());
+          const envB64 = kObj.envelopes?.[no];
+          if (!envB64) throw new Error('رقم الأداء غير موجود داخل keys.bin');
+          masterKey = await unwrapMaster(unb64(envB64), userKey);
+        } else {
+          const rawMaster = ls('master', null);
+          if (!rawMaster) throw new Error('تعذر فك الملف؛ تأكد من كلمة السر ورقم الأداء أو ارفع keys.bin');
+          masterKey = await crypto.subtle.importKey('raw', unb64(rawMaster), AES, false, ['decrypt']);
+        }
+        payload = await unpack(bytes, masterKey);
+      }
+
+      const extracted = payload.categories ? extractFromTreePayload(payload) : normalizeList(payload.items || payload.records || []);
+      rows = extracted;
+      populateFilters();
+      renderList();
+      setStatus(`تم فتح الملف <strong>${f.name}</strong> بنجاح — إجمالي السجلات: <strong>${rows.length}</strong>`, 'ok');
+    } catch (err) {
+      setStatus('تعذر فك الملف: ' + (err?.message || String(err)), 'err');
+    }
+    e.target.value = '';
+  };
+
+  $('xlsIn').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try {
+      if (f.name.toLowerCase().endsWith('.json')) {
+        const parsed = JSON.parse(await f.text());
+        rows = normalizeList(Array.isArray(parsed) ? parsed : (parsed.items || parsed.records || []));
+      } else {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
+        let all = [];
+        for (const sn of wb.SheetNames) {
+          all = all.concat(XLSX.utils.sheet_to_json(wb.Sheets[sn], { defval: '' }));
+        }
+        rows = normalizeList(all);
+      }
+      populateFilters();
+      renderList();
+      setStatus(`تم تحميل <strong>${f.name}</strong> بنجاح — إجمالي السجلات: <strong>${rows.length}</strong>`, 'ok');
+    } catch (err) {
+      setStatus('تعذر قراءة الملف: ' + (err?.message || String(err)), 'err');
+    }
+    e.target.value = '';
+  };
+
+  ['q', 'fKnown', 'fSec', 'fBlk', 'sortBy'].forEach(id => {
+    $(id).oninput = renderList;
+    $(id).onchange = renderList;
+  });
+
+  $('btnReset').onclick = () => {
+    $('q').value = '';
+    $('fKnown').value = 'all';
+    $('fSec').value = 'all';
+    $('fBlk').value = 'all';
+    $('sortBy').value = 'loc';
+    renderList();
+  };
+
+  $('btnPrint').onclick = () => window.print();
+
+  $('btnExportCsv').onclick = () => {
+    const lines = ['\uFEFFاسم العميل,قطاع,بلوك,عمارة,شقة,القيمة,العدد,ملاحظة'];
+    rows.forEach(r => {
+      const n = (r.name || 'غير معروف').replace(/"/g, '""');
+      const nt = (notes[r.id] || '').replace(/"/g, '""');
+      lines.push(`"${n}","${r.sector}","${r.blk}","${r.bld}","${r.apt}",${r.value},${r.count},"${nt}"`);
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'collector_guide_locations.csv';
+    a.click();
+  };
+
+  renderList();
+})();
+</script>
+</body>
+</html>
