@@ -1,7 +1,11 @@
 {
-  "masterVersion": "2026-12-01",
-  "masterPath": "data/master.bin",
-  "deltas": [
-    "data/delta_2026-12.bin"
-  ]
+  "schema": 1,
+  "app": 1,
+  "full": 9,
+  "keys": 9,
+  "route": 9,
+  "settings": 9,
+  "lastUpdate": "2026-12-11",
+  "delta": "data/delta_2026-12.bin",
+  "deltaId": "2026-12-1"
 }
