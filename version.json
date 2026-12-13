@@ -1,1 +1,13 @@
-{"schema":1,"app":1,"full":15,"keys":15,"route":15,"settings":15,"master":3,"delta":13,"lastUpdate":"2026-12-13"}
+{
+  "schema": 1,
+  "app": 1,
+  "full": 16,
+  "keys": 16,
+  "route": 16,
+  "settings": 16,
+  "masterVersion": "2026-12-base",
+  "masterPath": "data/master.bin",
+  "delta": "data/delta_2026-12.bin",
+  "deltaId": "2026-12-14",
+  "lastUpdate": "2026-12-13"
+}
